@@ -99,16 +99,33 @@ The subsequent investigation reproduced both failure modes without writes:
 
 All eight offline regression tests and 24 read-only cross-graph parity cases
 passed. The default query timeout remains 1000 ms. The fix is in the backend
-repository's `patches/search_ops.py`, with generator, tests and operating notes
+repository's `patches/v0.31.2/search_ops.py`, with generator, tests and operating notes
 in `docs/README.graphiti-search-fixes.md`. Python patch changes require an
 MCP restart, not a FalkorDB restart; the SwiftBar script provides `restart-mcp`.
 Past failed episodes were not replayed. These checks do not establish future
 LLM-driven ingestion success; monitor actual ingestion outcomes separately.
 
+## Stack upgrade (2026-11-20)
+
+After this capacity assessment, the backend was upgraded from Graphiti core
+0.28.2 to 0.31.2 and FalkorDB 4.18.10 to 4.22.4, with exact image digests pinned.
+A separate restored stack passed searches, group isolation and synthetic
+ingestion before promotion. All 68 live graphs retained identical per-graph
+entity, episode and fact counts across the database upgrade. Twelve Python
+regression tests and one-service restart tests passed. The single-group empty
+sentinel remains for backward compatibility; padded/unpadded results matched.
+
+The verified quiesced backup is in the backend repository at
+`backups/20261120T050952Z`. Provider configuration, embedding model/dimensions
+and the 1000 ms timeout are unchanged. No failed episodes were replayed, and
+FalkorDB 6.x was not deployed. These checks are not long-term performance
+measurements; the capacity figures above remain a pre-upgrade snapshot.
+Backend maintenance details are in `docs/README.stack-upgrade.md`.
+
 ## Recommended follow-up
 
-1. Investigate the failing query shapes, effective timeouts, indexes and
-   RediSearch syntax errors; validate any timeout adjustment on known failures.
+1. Monitor actual ingestion outcomes after the fixed query paths and version
+   upgrade; investigate any remaining failures before changing timeouts.
 2. Establish verified, regular backups stored independently of the live data.
 3. Track dataset size, container memory, disk headroom and ingestion outcomes
    over time; configure Docker log rotation as preventive maintenance.
